@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parlay Progression Calculator - v2.0</title>
+    <meta name="description" content="Strategic bankroll progression planning for parlay betting with risk management and mobile notifications">
+    <style>
+        /* CSS Variables for theming */
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #1e40af;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --background: #ffffff;
+            --surface: #f8fafc;
+            --text: #1f2937;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        /* Base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-radius: 12px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            opacity: 0.9;
+        }
+
+        /* Warning */
+        .warning {
+            background: #fef2f2;
+            border: 2px solid #fecaca;
+            color: var(--danger);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        .warning h3 {
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        /* Grid layout */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr 2fr;
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Form elements */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.25rem;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-group small {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        /* Progress indicators */
+        .progress-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 1rem;
+            background: var(--background);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        /* Schedule table */
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            background: var(--background);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .schedule-table th,
+        .schedule-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .schedule-table th {
+            background: var(--surface);
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .schedule-table tr:hover {
+            background: var(--surface);
+        }
+
+        .risk-high {
+            color: var(--danger);
+            font-weight: bold;
+        }
+
+        .risk-moderate {
+            color: var(--warning);
+            font-weight: bold;
+        }
+
+        .status-completed {
+            background: var(--success);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+        }
+
+        .status-won {
+            background: var(--success);
+            color: white;
+        }
+
+        .status-lost {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Reminder times */
+        .reminder-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .reminder-item input {
+            flex: 1;
+        }
+
+        /* Responsive design */
+        @media (max-width: 767px) {
+            .container {
+                padding: 0.5rem;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .schedule-table {
+                font-size: 0.875rem;
+            }
+
+            .schedule-table th,
+            .schedule-table td {
+                padding: 0.5rem 0.25rem;
+            }
+
+            .btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.875rem;
+            }
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hidden elements */
+        .hidden {
+            display: none;
+        }
+
+        /* Tips panel */
+        .tips {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .tips h4 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .tips ul {
+            margin-left: 1rem;
+            color: var(--text-muted);
+        }
+
+        .tips li {
+            margin-bottom: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- 
+    README: Parlay Progression Calculator
+    
+    OPERATION:
+    This is a single-file web app for calculating betting parlay progressions to multiply your bankroll.
+    Enter your starting bankroll, target multiplier (e.g., 75x), period in days, and expected parlay payout.
+    The app calculates daily targets and suggested stakes to reach your goal systematically.
+    
+    FEATURES:
+    - Day-by-day schedule with bankroll tracking
+    - Win/Loss buttons to update progress and recalculate remaining schedule
+    - Browser notifications for betting reminders (requires permission)
+    - Local storage persistence across browser sessions
+    - Export/Import functionality for backup
+    - Risk assessment based on win probability
+    - Mobile-friendly responsive design
+    
+    LIMITATIONS:
+    - Notifications only work while browser tab is open (or when installed as PWA)
+    - No guaranteed outcomes - for educational/planning purposes only
+    - High risk of total bankroll loss with progression betting
+    - Requires modern browser with localStorage and Notification API support
+    
+    SAFETY:
+    Always use only money you can afford to lose entirely. This tool does not guarantee profits.
+    -->
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🎯 Parlay Progression Calculator</h1>
+            <p>Strategic bankroll progression planning with risk management</p>
+        </header>
+
+        <!-- Risk Warning -->
+        <div class="warning">
+            <h3>⚠️ High Risk Warning</h3>
+            <p>Progression betting carries extreme risk of total bankroll loss. Use only money you can afford to lose entirely. 
+            This tool is for educational purposes only and does not guarantee any outcomes.</p>
+        </div>
+
+        <div class="grid">
+            <!-- Configuration Panel -->
+            <div>
+                <div class="card">
+                    <h2>⚙️ Configuration</h2>
+                    
+                    <div class="form-group">
+                        <label for="startingBankroll">Starting Bankroll ($)</label>
+                        <input 
+                            type="number" 
+                            id="startingBankroll" 
+                            placeholder="1000" 
+                            min="1" 
+                            step="0.01"
+                            autocomplete="off"
+                            data-testid="input-starting-bankroll"
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="targetMultiplier">Target Multiplier</label>
+                        <select id="targetMultiplier" data-testid="select-target-multiplier">
+                            <option value="75">75x</option>
+                            <option value="100">100x</option>
+                            <option value="50">50x</option>
+                            <option value="150">150x</option>
+                            <option value="custom">Custom</option>
+                        </select>
+                        <input 
+                            type="number" 
+                            id="customMultiplier" 
+                            class="hidden" 
+                            placeholder="Enter custom multiplier" 
+                            min="2" 
+                            step="0.1"
+                            autocomplete="off"
+                            data-testid="input-custom-multiplier"
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="periodDays">Period (Days)</label>
+                        <input 
+                            type="number" 
+                            id="periodDays" 
+                            placeholder="30" 
+                            min="1" 
+                            max="365"
+                            autocomplete="off"
+                            data-testid="input-period-days"
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="expectedPayout">Expected Parlay Payout</label>
+                        <select id="expectedPayout" data-testid="select-expected-payout">
+                            <option value="2">2x</option>
+                            <option value="3" selected>3x</option>
+                            <option value="5">5x</option>
+                            <option value="10">10x</option>
+                            <option value="custom">Custom</option>
+                        </select>
+                        <input 
+                            type="number" 
+                            id="customPayout" 
+                            class="hidden" 
+                            placeholder="Enter custom payout" 
+                            min="1.1" 
+                            step="0.1"
+                            autocomplete="off"
+                            data-testid="input-custom-payout"
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="winProbability">Win Probability % (Optional)</label>
+                        <input 
+                            type="number" 
+                            id="winProbability" 
+                            placeholder="50" 
+                            min="0" 
+                            max="100" 
+                            step="0.1"
+                            autocomplete="off"
+                            data-testid="input-win-probability"
+                        >
+                        <small>For risk assessment only</small>
+                    </div>
+                    
+                    <button 
+                        id="calculateBtn" 
+                        class="btn btn-primary btn-full"
+                        data-testid="button-calculate"
+                    >
+                        Calculate Progression
+                    </button>
+                </div>
+
+                <!-- Notifications Setup -->
+                <div class="card">
+                    <h2>🔔 Notifications</h2>
+                    
+                    <div class="form-group">
+                        <button 
+                            id="enableNotificationsBtn" 
+                            class="btn btn-primary btn-full"
+                            data-testid="button-enable-notifications"
+                        >
+                            Enable Notifications
+                        </button>
+                        <small>Get reminders at your scheduled times</small>
+                    </div>
+                    
+                    <div id="reminderTimesContainer">
+                        <label>Reminder Times</label>
+                        <div id="reminderTimesList"></div>
+                        <button 
+                            id="addReminderBtn" 
+                            class="btn btn-small btn-primary"
+                            data-testid="button-add-reminder"
+                        >
+                            + Add Time
+                        </button>
+                    </div>
+                    
+                    <div class="form-group">
+                        <small>⚠️ Notifications only work while browser is open. Install as PWA for better reliability.</small>
+                    </div>
+                </div>
+
+                <!-- Data Management -->
+                <div class="card">
+                    <h2>💾 Data Management</h2>
+                    
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <button 
+                            id="exportBtn" 
+                            class="btn btn-small btn-primary"
+                            data-testid="button-export"
+                        >
+                            📥 Export
+                        </button>
+                        <button 
+                            id="importBtn" 
+                            class="btn btn-small btn-primary"
+                            data-testid="button-import"
+                        >
+                            📤 Import
+                        </button>
+                        <button 
+                            id="resetBtn" 
+                            class="btn btn-small btn-danger"
+                            data-testid="button-reset"
+                        >
+                            🔄 Reset
+                        </button>
+                    </div>
+                    <input type="file" id="importFile" accept=".json" class="hidden">
+                </div>
+            </div>
+
+            <!-- Results Panel -->
+            <div>
+                <div id="resultsPanel" class="hidden">
+                    <!-- Progress Overview -->
+                    <div class="card">
+                        <h2>📊 Progress Overview</h2>
+                        <div class="progress-stats">
+                            <div class="stat">
+                                <div class="stat-value" id="currentBankrollStat">$0</div>
+                                <div class="stat-label">Current Bankroll</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value" id="targetAmountStat">$0</div>
+                                <div class="stat-label">Target Amount</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value" id="progressStat">0%</div>
+                                <div class="stat-label">Progress</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value" id="remainingDaysStat">0</div>
+                                <div class="stat-label">Days Remaining</div>
+                            </div>
+                        </div>
+                        
+                        <div id="riskAssessment" class="hidden">
+                            <h4>Risk Assessment</h4>
+                            <p>Success probability: <span id="successProbability"></span></p>
+                            <p>Risk level: <span id="riskLevel"></span></p>
+                        </div>
+                    </div>
+
+                    <!-- Schedule Table -->
+                    <div class="card">
+                        <h2>📅 Daily Schedule</h2>
+                        <div style="overflow-x: auto;">
+                            <table class="schedule-table">
+                                <thead>
+                                    <tr>
+                                        <th>Day</th>
+                                        <th>Date</th>
+                                        <th>Bankroll</th>
+                                        <th>Target Profit</th>
+                                        <th>Suggested Stake</th>
+                                        <th>Stake %</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="scheduleTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tips Panel -->
+                <div class="tips">
+                    <h4>💡 Bankroll Management Tips</h4>
+                    <ul>
+                        <li>Never bet more than you can afford to lose completely</li>
+                        <li>Consider using only 1-5% of your total savings for any betting activity</li>
+                        <li>Progression systems have very high risk - most players lose everything</li>
+                        <li>Set strict loss limits and stick to them</li>
+                        <li>Take regular breaks and don't chase losses</li>
+                        <li>Consider this educational - not investment advice</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // Constants
+        // ========================================
+        const STORAGE_KEY = 'parlayProgressionData';
+        
+        // ========================================
+        // UI Helpers
+        // ========================================
+        const formatCurrency = (amount) => {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 2
+            }).format(amount);
+        };
+
+        const formatDate = (date) => {
+            return new Intl.DateTimeFormat('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            }).format(date);
+        };
+
+        const formatPercentage = (decimal) => {
+            return (decimal * 100).toFixed(1) + '%';
+        };
+
+        const showToast = (message, type = 'info') => {
+            // Simple toast notification (could be enhanced with a proper toast library)
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 12px 20px;
+                background: ${type === 'error' ? 'var(--danger)' : type === 'success' ? 'var(--success)' : 'var(--primary)'};
+                color: white;
+                border-radius: 6px;
+                box-shadow: var(--shadow);
+                z-index: 1000;
+                max-width: 300px;
+                animation: fadeIn 0.3s ease-in;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'fadeOut 0.3s ease-out';
+                setTimeout(() => document.body.removeChild(toast), 300);
+            }, 3000);
+        };
+
+        // ========================================
+        // Algorithm
+        // ========================================
+        class ParlayProgressionCalculator {
+            constructor() {
+                this.data = {
+                    startingBankroll: 1000,
+                    currentBankroll: 1000,
+                    targetMultiplier: 75,
+                    periodDays: 30,
+                    expectedPayout: 3,
+                    winProbability: null,
+                    startDate: null,
+                    schedule: [],
+                    completedDays: [],
+                    reminderTimes: ["09:00"]
+                };
+                this.reminderIntervals = [];
+            }
+
+            validateInputs(bankroll, multiplier, days, payout) {
+                if (!bankroll || bankroll <= 0) {
+                    throw new Error('Starting bankroll must be positive');
+                }
+                if (!multiplier || multiplier <= 1) {
+                    throw new Error('Target multiplier must be greater than 1');
+                }
+                if (!days || days <= 0) {
+                    throw new Error('Period must be at least 1 day');
+                }
+                if (!payout || payout <= 1) {
+                    throw new Error('Expected payout must be greater than 1');
+                }
+                return { bankroll, multiplier, days, payout };
+            }
+
+            calculateProgression(inputs) {
+                const { bankroll, multiplier, days, payout } = this.validateInputs(
+                    inputs.bankroll, inputs.multiplier, inputs.days, inputs.payout
+                );
+                const winProb = inputs.winProbability ? inputs.winProbability / 100 : null;
+
+                // Reset progression data
+                this.data = {
+                    startingBankroll: bankroll,
+                    currentBankroll: bankroll,
+                    targetMultiplier: multiplier,
+                    periodDays: days,
+                    expectedPayout: payout,
+                    winProbability: winProb,
+                    startDate: new Date().toISOString(),
+                    schedule: [],
+                    completedDays: [],
+                    reminderTimes: inputs.reminderTimes || ["09:00"]
+                };
+
+                // Calculate required daily growth factor
+                const requiredGrowthFactor = Math.pow(multiplier, 1 / days);
+                
+                // Generate schedule
+                const schedule = [];
+                let currentBankroll = bankroll;
+                const startDate = new Date();
+
+                for (let day = 1; day <= days; day++) {
+                    const date = new Date(startDate);
+                    date.setDate(startDate.getDate() + day - 1);
+                    
+                    const targetProfit = currentBankroll * (requiredGrowthFactor - 1);
+                    const suggestedStake = targetProfit / (payout - 1);
+                    const stakePercentage = suggestedStake / currentBankroll;
+
+                    schedule.push({
+                        day,
+                        date: date.toISOString(),
+                        bankroll: currentBankroll,
+                        targetProfit,
+                        suggestedStake,
+                        stakePercentage,
+                        status: 'pending'
+                    });
+
+                    // Update bankroll for next day calculation (assuming win)
+                    currentBankroll += targetProfit;
+                }
+
+                this.data.schedule = schedule;
+                this.saveToStorage();
+                return this.data;
+            }
+
+            markDay(day, result) {
+                const dayData = this.data.schedule.find(d => d.day === day);
+                if (!dayData) return;
+
+                this.data.completedDays.push({ 
+                    day, 
+                    result, 
+                    timestamp: new Date().toISOString() 
+                });
+
+                if (result === 'won') {
+                    this.data.currentBankroll += dayData.targetProfit;
+                    showToast(`Day ${day} marked as WIN! +${formatCurrency(dayData.targetProfit)}`, 'success');
+                } else {
+                    this.data.currentBankroll -= dayData.suggestedStake;
+                    showToast(`Day ${day} marked as LOSS. -${formatCurrency(dayData.suggestedStake)}`, 'error');
+                }
+
+                // Ensure bankroll doesn't go negative
+                this.data.currentBankroll = Math.max(0, this.data.currentBankroll);
+
+                this.recalculateSchedule();
+                this.saveToStorage();
+
+                // Check completion conditions
+                const targetAmount = this.data.startingBankroll * this.data.targetMultiplier;
+                if (this.data.currentBankroll >= targetAmount) {
+                    showToast('🎉 Target Reached! Congratulations!', 'success');
+                } else if (this.data.currentBankroll <= 0) {
+                    showToast('Bankroll depleted. Consider starting fresh with proper risk management.', 'error');
+                }
+
+                return this.data;
+            }
+
+            recalculateSchedule() {
+                const completedDays = new Set(this.data.completedDays.map(d => d.day));
+                const remainingDays = this.data.periodDays - this.data.completedDays.length;
+                
+                if (remainingDays <= 0) return;
+
+                const targetAmount = this.data.startingBankroll * this.data.targetMultiplier;
+                const requiredMultiplier = targetAmount / this.data.currentBankroll;
+                const requiredGrowthFactor = Math.pow(requiredMultiplier, 1 / remainingDays);
+
+                let currentBankroll = this.data.currentBankroll;
+                this.data.schedule = this.data.schedule.map(dayData => {
+                    if (!completedDays.has(dayData.day)) {
+                        const targetProfit = currentBankroll * (requiredGrowthFactor - 1);
+                        const suggestedStake = targetProfit / (this.data.expectedPayout - 1);
+                        const stakePercentage = suggestedStake / currentBankroll;
+
+                        const updated = {
+                            ...dayData,
+                            bankroll: currentBankroll,
+                            targetProfit,
+                            suggestedStake,
+                            stakePercentage
+                        };
+
+                        currentBankroll += targetProfit; // For next day calculation
+                        return updated;
+                    }
+                    return dayData;
+                });
+            }
+
+            // ========================================
+            // Persistence
+            // ========================================
+            saveToStorage() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
+                } catch (error) {
+                    console.error('Failed to save to localStorage:', error);
+                }
+            }
+
+            loadFromStorage() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        this.data = JSON.parse(saved);
+                        return this.data;
+                    }
+                } catch (error) {
+                    console.error('Failed to load from localStorage:', error);
+                }
+                return null;
+            }
+
+            exportData() {
+                const dataStr = JSON.stringify(this.data, null, 2);
+                const dataBlob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(dataBlob);
+                
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `parlay-progression-${new Date().toISOString().split('T')[0]}.json`;
+                link.click();
+                
+                URL.revokeObjectURL(url);
+                showToast('Data exported successfully!', 'success');
+            }
+
+            importData(jsonString) {
+                try {
+                    this.data = JSON.parse(jsonString);
+                    this.saveToStorage();
+                    showToast('Data imported successfully!', 'success');
+                    return this.data;
+                } catch (error) {
+                    throw new Error('Invalid file format. Please select a valid JSON export.');
+                }
+            }
+
+            resetAllData() {
+                if (confirm('Are you sure you want to reset all data? This cannot be undone.')) {
+                    localStorage.removeItem(STORAGE_KEY);
+                    location.reload();
+                }
+            }
+        }
+
+        // ========================================
+        // Notifications
+        // ========================================
+        class NotificationManager {
+            constructor(calculator) {
+                this.calculator = calculator;
+                this.reminderIntervals = [];
+            }
+
+            async requestPermission() {
+                if ('Notification' in window) {
+                    const permission = await Notification.requestPermission();
+                    
+                    if (permission === 'granted') {
+                        showToast('Notifications enabled! You\'ll receive reminders at your scheduled times.', 'success');
+                        this.setupReminders();
+                    } else {
+                        showToast('Permission denied. You can enable notifications in browser settings.', 'error');
+                    }
+                    
+                    return permission;
+                } else {
+                    showToast('Notifications not supported in this browser.', 'error');
+                    return 'denied';
+                }
+            }
+
+            setupReminders() {
+                if (typeof window === 'undefined' || !('Notification' in window) || Notification.permission !== 'granted') {
+                    return;
+                }
+
+                // Clear existing intervals
+                this.reminderIntervals.forEach(interval => clearTimeout(interval));
+                this.reminderIntervals = [];
+
+                this.calculator.data.reminderTimes.forEach(timeStr => {
+                    const [hours, minutes] = timeStr.split(':').map(Number);
+                    
+                    const scheduleNotification = () => {
+                        const now = new Date();
+                        const scheduledTime = new Date();
+                        scheduledTime.setHours(hours, minutes, 0, 0);
+                        
+                        // If time has passed today, schedule for tomorrow
+                        if (scheduledTime <= now) {
+                            scheduledTime.setDate(scheduledTime.getDate() + 1);
+                        }
+                        
+                        const timeUntilNotification = scheduledTime.getTime() - now.getTime();
+                        
+                        const timeoutId = setTimeout(() => {
+                            // Check if there are pending days
+                            const pendingDays = this.calculator.data.schedule.filter(d => 
+                                !this.calculator.data.completedDays.some(c => c.day === d.day)
+                            );
+                            
+                            if (pendingDays.length > 0) {
+                                new Notification('Parlay Progression Reminder', {
+                                    body: `Time to place your bet! ${pendingDays.length} days remaining.`,
+                                    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="%232563eb"/><text x="12" y="16" text-anchor="middle" fill="white" font-size="10">🎯</text></svg>'
+                                });
+                            }
+                            
+                            // Schedule next notification for same time tomorrow
+                            scheduleNotification();
+                        }, timeUntilNotification);
+                        
+                        this.reminderIntervals.push(timeoutId);
+                    };
+
+                    scheduleNotification();
+                });
+            }
+        }
+
+        // ========================================
+        // UI Controller
+        // ========================================
+        class UIController {
+            constructor() {
+                this.calculator = new ParlayProgressionCalculator();
+                this.notificationManager = new NotificationManager(this.calculator);
+                this.initializeEventListeners();
+                this.loadData();
+                this.updateReminderTimes();
+            }
+
+            initializeEventListeners() {
+                // Target multiplier change
+                document.getElementById('targetMultiplier').addEventListener('change', (e) => {
+                    const customInput = document.getElementById('customMultiplier');
+                    if (e.target.value === 'custom') {
+                        customInput.classList.remove('hidden');
+                    } else {
+                        customInput.classList.add('hidden');
+                    }
+                });
+
+                // Expected payout change
+                document.getElementById('expectedPayout').addEventListener('change', (e) => {
+                    const customInput = document.getElementById('customPayout');
+                    if (e.target.value === 'custom') {
+                        customInput.classList.remove('hidden');
+                    } else {
+                        customInput.classList.add('hidden');
+                    }
+                });
+
+                // Calculate button
+                document.getElementById('calculateBtn').addEventListener('click', () => {
+                    this.calculateProgression();
+                });
+
+                // Notification button
+                document.getElementById('enableNotificationsBtn').addEventListener('click', () => {
+                    this.notificationManager.requestPermission();
+                });
+
+                // Add reminder button
+                document.getElementById('addReminderBtn').addEventListener('click', () => {
+                    this.addReminderTime();
+                });
+
+                // Data management buttons
+                document.getElementById('exportBtn').addEventListener('click', () => {
+                    this.calculator.exportData();
+                });
+
+                document.getElementById('importBtn').addEventListener('click', () => {
+                    document.getElementById('importFile').click();
+                });
+
+                document.getElementById('importFile').addEventListener('change', (e) => {
+                    this.importFile(e);
+                });
+
+                document.getElementById('resetBtn').addEventListener('click', () => {
+                    this.calculator.resetAllData();
+                });
+            }
+
+            calculateProgression() {
+                try {
+                    const startingBankroll = parseFloat(document.getElementById('startingBankroll').value) || 1000;
+                    const targetMultiplierSelect = document.getElementById('targetMultiplier').value;
+                    const targetMultiplier = targetMultiplierSelect === 'custom' 
+                        ? parseFloat(document.getElementById('customMultiplier').value) || 75
+                        : parseFloat(targetMultiplierSelect);
+                    const periodDays = parseInt(document.getElementById('periodDays').value) || 30;
+                    const expectedPayoutSelect = document.getElementById('expectedPayout').value;
+                    const expectedPayout = expectedPayoutSelect === 'custom'
+                        ? parseFloat(document.getElementById('customPayout').value) || 3
+                        : parseFloat(expectedPayoutSelect);
+                    const winProbability = parseFloat(document.getElementById('winProbability').value) || null;
+
+                    const inputs = {
+                        bankroll: startingBankroll,
+                        multiplier: targetMultiplier,
+                        days: periodDays,
+                        payout: expectedPayout,
+                        winProbability,
+                        reminderTimes: this.getReminderTimes()
+                    };
+
+                    const result = this.calculator.calculateProgression(inputs);
+                    this.updateUI(result);
+                    showToast('Progression calculated successfully!', 'success');
+                } catch (error) {
+                    showToast(error.message, 'error');
+                }
+            }
+
+            updateUI(data) {
+                // Show results panel
+                document.getElementById('resultsPanel').classList.remove('hidden');
+
+                // Update progress stats
+                const currentBankroll = data.currentBankroll;
+                const targetAmount = data.startingBankroll * data.targetMultiplier;
+                const completedDays = data.completedDays.length;
+                const totalDays = data.periodDays;
+                const progress = ((currentBankroll - data.startingBankroll) / (targetAmount - data.startingBankroll)) * 100;
+                const remainingDays = totalDays - completedDays;
+
+                document.getElementById('currentBankrollStat').textContent = formatCurrency(currentBankroll);
+                document.getElementById('targetAmountStat').textContent = formatCurrency(targetAmount);
+                document.getElementById('progressStat').textContent = formatPercentage(Math.max(0, progress) / 100);
+                document.getElementById('remainingDaysStat').textContent = remainingDays;
+
+                // Update risk assessment
+                if (data.winProbability) {
+                    const successProbability = Math.pow(data.winProbability, totalDays);
+                    document.getElementById('successProbability').textContent = formatPercentage(successProbability);
+                    
+                    let riskLevel, riskClass;
+                    if (successProbability > 0.1) {
+                        riskLevel = 'Moderate';
+                        riskClass = 'risk-moderate';
+                    } else if (successProbability > 0.01) {
+                        riskLevel = 'High';
+                        riskClass = 'risk-high';
+                    } else {
+                        riskLevel = 'Extreme';
+                        riskClass = 'risk-high';
+                    }
+                    
+                    const riskElement = document.getElementById('riskLevel');
+                    riskElement.textContent = riskLevel;
+                    riskElement.className = riskClass;
+                    
+                    document.getElementById('riskAssessment').classList.remove('hidden');
+                } else {
+                    document.getElementById('riskAssessment').classList.add('hidden');
+                }
+
+                // Update schedule table
+                this.updateScheduleTable(data);
+            }
+
+            updateScheduleTable(data) {
+                const tbody = document.getElementById('scheduleTableBody');
+                tbody.innerHTML = '';
+
+                data.schedule.forEach(day => {
+                    const completedDay = data.completedDays.find(c => c.day === day.day);
+                    const isCompleted = !!completedDay;
+                    const isRisky = day.stakePercentage > 0.2; // More than 20% of bankroll
+
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${day.day}</td>
+                        <td>${formatDate(new Date(day.date))}</td>
+                        <td>${formatCurrency(day.bankroll)}</td>
+                        <td>${formatCurrency(day.targetProfit)}</td>
+                        <td class="${isRisky ? 'risk-high' : ''}">${formatCurrency(day.suggestedStake)}</td>
+                        <td class="${isRisky ? 'risk-high' : ''}">${formatPercentage(day.stakePercentage)}</td>
+                        <td>
+                            ${isCompleted 
+                                ? `<span class="status-completed status-${completedDay.result}">${completedDay.result.toUpperCase()}</span>`
+                                : `
+                                <button class="btn btn-small btn-success" onclick="uiController.markDay(${day.day}, 'won')" data-testid="button-win-${day.day}">Win</button>
+                                <button class="btn btn-small btn-danger" onclick="uiController.markDay(${day.day}, 'lost')" data-testid="button-lose-${day.day}">Lose</button>
+                                `
+                            }
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+
+            markDay(day, result) {
+                const data = this.calculator.markDay(day, result);
+                this.updateUI(data);
+            }
+
+            addReminderTime() {
+                this.calculator.data.reminderTimes.push("21:00");
+                this.updateReminderTimes();
+                this.calculator.saveToStorage();
+            }
+
+            removeReminderTime(index) {
+                this.calculator.data.reminderTimes.splice(index, 1);
+                this.updateReminderTimes();
+                this.calculator.saveToStorage();
+            }
+
+            updateReminderTime(index, time) {
+                this.calculator.data.reminderTimes[index] = time;
+                this.calculator.saveToStorage();
+            }
+
+            getReminderTimes() {
+                const times = [];
+                document.querySelectorAll('.reminder-time-input').forEach(input => {
+                    if (input.value) times.push(input.value);
+                });
+                return times.length > 0 ? times : ["09:00"];
+            }
+
+            updateReminderTimes() {
+                const container = document.getElementById('reminderTimesList');
+                container.innerHTML = '';
+
+                this.calculator.data.reminderTimes.forEach((time, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'reminder-item';
+                    div.innerHTML = `
+                        <input 
+                            type="time" 
+                            value="${time}" 
+                            class="reminder-time-input"
+                            onchange="uiController.updateReminderTime(${index}, this.value)"
+                            data-testid="input-reminder-time-${index}"
+                        >
+                        <button 
+                            class="btn btn-small btn-danger" 
+                            onclick="uiController.removeReminderTime(${index})"
+                            data-testid="button-remove-reminder-${index}"
+                        >
+                            ×
+                        </button>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+
+            importFile(event) {
+                const file = event.target.files?.[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = this.calculator.importData(e.target.result);
+                        this.loadDataFromCalculator(data);
+                        this.updateUI(data);
+                    } catch (error) {
+                        showToast(error.message, 'error');
+                    }
+                };
+                reader.readAsText(file);
+            }
+
+            loadData() {
+                const data = this.calculator.loadFromStorage();
+                if (data) {
+                    this.loadDataFromCalculator(data);
+                    if (data.schedule.length > 0) {
+                        this.updateUI(data);
+                    }
+                }
+            }
+
+            loadDataFromCalculator(data) {
+                // Update form inputs
+                document.getElementById('startingBankroll').value = data.startingBankroll;
+                document.getElementById('targetMultiplier').value = data.targetMultiplier.toString();
+                document.getElementById('periodDays').value = data.periodDays;
+                document.getElementById('expectedPayout').value = data.expectedPayout.toString();
+                if (data.winProbability) {
+                    document.getElementById('winProbability').value = data.winProbability * 100;
+                }
+                this.updateReminderTimes();
+            }
+        }
+
+        // Initialize the application
+        let uiController;
+        document.addEventListener('DOMContentLoaded', () => {
+            // Clear any browser autocomplete values first
+            document.getElementById('startingBankroll').value = '';
+            document.getElementById('periodDays').value = '';
+            document.getElementById('customMultiplier').value = '';
+            document.getElementById('customPayout').value = '';
+            document.getElementById('winProbability').value = '';
+            
+            uiController = new UIController();
+        });
+    </script>
+</body>
+</html>
